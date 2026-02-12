@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Für Pia 💗</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+margin:0;
+overflow:hidden;
+font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+background:radial-gradient(circle at 30% 30%, rgba(255,105,180,.18), transparent 55%),
+radial-gradient(circle at 70% 40%, rgba(99,102,241,.18), transparent 60%),
+linear-gradient(120deg,#070a16,#0b1020);
+color:white;
+}
+#letterPage{
+position:fixed; inset:0; display:grid; place-items:center; z-index:10;
+}
+.heart-letter{
+width:320px; height:290px;
+position:relative;
+cursor:pointer;
+display:grid;
+place-items:center;
+filter: drop-shadow(0 30px 70px rgba(0,0,0,.65));
+animation: float 4.6s ease-in-out infinite;
+transition: transform .35s ease;
+}
+.heart-letter:hover{ transform: scale(1.06); }
+@keyframes float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+/* Heart shape */
+.heart{
+width:160px; height:160px;
+background: linear-gradient(135deg, #ff4d6d, #ff85a1);
+transform: rotate(45deg);
+border-radius: 24px;
+position:absolute;
+top:78px;
+}
+.heart:before, .heart:after{
+content:"";
+position:absolute;
+width:160px; height:160px;
+background: inherit;
+border-radius:50%;
+}
+.heart:before{ left:-80px; top:0; }
+.heart:after{ left:0; top:-80px; }
+
+/* Paper fold overlay */
+.fold{
+position:absolute;
+inset:0;
+display:grid;
+place-items:center;
+}
+.fold .paper{
+width:300px; height:210px;
+border-radius:18px;
+background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(248,242,228,.98));
+border:1px solid rgba(120,90,50,.18);
+box-shadow: 0 18px 50px rgba(0,0,0,.25);
+transform: translateY(-6px);
+position:relative;
+overflow:hidden;
+}
+.fold .paper:after{
+content:"";
+position:absolute; inset:0;
+background: radial-gradient(closest-side at 50% 60%, transparent 45%, rgba(0,0,0,.06) 100%);
+pointer-events:none;
+}
+
+.to{
+position:absolute; inset:0;
+display:flex; flex-direction:column;
+align-items:center; justify-content:center;
+text-align:center;
+color:#2b1b12;
+}
+.to .line1{
+font-weight:700;
+letter-spacing:.08em;
+text-transform:uppercase;
+font-size:14px;
+opacity:.75;
+}
+.to .line2{
+font-family:"Brush Script MT","Segoe Script","Snell Roundhand","Apple Chancery",cursive;
+font-size:56px;
+color:#5b1f1b;
+margin-top:4px;
+}
+.to .hint{
+margin-top:10px;
+font-size:12px;
+opacity:.7;
+}
+
+.heart-spark{
+position:absolute;
+top:12px; right:12px;
+font-size:18px;
+opacity:.8;
+}
+
+/* Open animation */
+.heart-letter.open{ animation:none; }
+.heart-letter.open .paper{
+animation: unfold .9s cubic-bezier(.2,.9,.2,1) forwards;
+}
+@keyframes unfold{
+0%{ transform: translateY(-6px) scale(1); }
+55%{ transform: translateY(-12px) scale(1.03); }
+100%{ transform: translateY(-420px) scale(1.02); opacity:0; }
+}
+
+/* Video background */
+.bg-video{ position:fixed; inset:0; z-index:0; display:none; overflow:hidden; }
+.bg-video video{ width:100%; height:100%; object-fit:cover; filter:brightness(.8); }
+.bg-video::after{ content:""; position:absolute; inset:0; background:rgba(0,0,0,.5); }
+
+/* Main content */
+.wrap{ position:relative; z-index:2; min-height:100vh; display:none; place-items:center; padding:24px; }
+.card{
+width:min(760px,92vw);
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(14px);
+border-radius:28px;
+padding:26px 22px;
+text-align:center;
+box-shadow:0 18px 60px rgba(0,0,0,.5);
+}
+.intro-text{ display:flex; flex-direction:column; gap:14px; font-size:18px; line-height:1.6; }
+.intro-text span{ opacity:0; transform:translateY(10px); animation:fadeLine 1.2s ease forwards; }
+@keyframes fadeLine{ to{opacity:1;transform:none;} }
+button{ border:0; border-radius:16px; padding:14px 22px; font-size:16px; font-weight:700; cursor:pointer; margin:6px; }
+.yes{ background:linear-gradient(135deg,#34d399,#22c55e); color:#062016; }
+.no{ background:rgba(255,255,255,.2); color:white; position:absolute; }
+.buttons{ margin-top:20px; position:relative; min-height:60px; }
+.overlay{ position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.6); z-index:5; }
+.overlay.show{ display:grid; }
+.modal{ background:rgba(255,255,255,.12); backdrop-filter:blur(14px); border-radius:28px; padding:24px; max-width:600px; text-align:center; }
+</style>
+</head>
+<body>
+
+<div id="letterPage">
+  <div class="heart-letter" id="openLetter">
+    <div class="heart"></div>
+    <div class="fold">
+      <div class="paper">
+        <div class="to">
+          <div class="line1">Für</div>
+          <div class="line2">Pia</div>
+          <div class="hint">Tippe, um es zu öffnen 💗</div>
+        </div>
+        <div class="heart-spark">✨</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bg-video" id="videoBg">
+  <video autoplay muted loop playsinline>
+    <source src="northern-lights.mp4" type="video/mp4">
+  </video>
+</div>
+
+<div class="wrap" id="mainContent">
+  <div class="card">
+    <div id="intro">
+      <div id="introMessage" class="intro-text">
+        <span>Ich will, dass du eines weißt: 💫</span>
+        <span>Ich werde immer hart dafür arbeiten, dir jeden Wunsch zu erfüllen. 🤍</span>
+        <span>Für dein Lächeln würde ich alles tun, wirklich alles. ✨</span>
+        <span>Ich gehe in jede Bäckerei, bis ich deinen Lieblingskuchen gefunden habe. 🍰</span>
+        <span>Ich lerne jedes Rezept, nur um für dich zu kochen und dich dabei glücklich zu sehen. 🍽️</span>
+        <span>Ich bringe dir das Leuchten der Nordlichter, nur für dich. 🌌</span>
+        <span>Und bei jeder Sternschnuppe wünsche ich mir zuerst dich, noch bevor ich an mich denke. 🌠</span>
+        <span>Denn dein Glück bedeutet mir mehr als alles andere. 💙</span>
+      </div>
+      <div class="buttons">
+        <button class="yes" id="startBtn">Weiter 💌</button>
+      </div>
+    </div>
+
+    <div id="questionArea" style="display:none;">
+      <h1>Will you be my Valentine? 💘</h1>
+      <div class="buttons">
+        <button class="yes" id="yesBtn">Yes 💖</button>
+        <button class="no" id="noBtn">No 🙃</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>💖 YAYYYYY 💖</h2>
+    <p>
+      Du hast mir gerade die ganze Woche versüßt. ✨<br><br>
+      Mach dich am <b>14. Februar um 21:00 Uhr</b> bereit —<br>
+      wir gehen ins <b>beste Steakhouse der Stadt</b>. 🥩🍷<br><br>
+      Ich werde dich wie eine Prinzessin behandeln. 👑💙
+    </p>
+  </div>
+</div>
+
+<audio id="bgMusic">
+  <source src="i-wanna-touch-the-northern-lights.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const letter=document.getElementById("openLetter");
+const letterPage=document.getElementById("letterPage");
+const mainContent=document.getElementById("mainContent");
+const videoBg=document.getElementById("videoBg");
+const music=document.getElementById("bgMusic");
+
+letter.onclick=async()=>{
+  letter.classList.add("open");
+  try{
+    music.volume=0.4;
+    music.currentTime=0;
+    await music.play();
+  }catch(e){}
+  setTimeout(()=>{
+    letterPage.style.display="none";
+    videoBg.style.display="block";
+    mainContent.style.display="grid";
+  }, 650);
+};
+
+document.querySelectorAll("#introMessage span")
+.forEach((line,i)=>line.style.animationDelay=`${i*1.2}s`);
+
+startBtn.onclick=()=>{
+  intro.style.display="none";
+  questionArea.style.display="block";
+  moveNo();
+};
+
+const noBtn=document.getElementById("noBtn");
+function moveNo(){
+  noBtn.style.left=Math.random()*220+"px";
+  noBtn.style.top=Math.random()*120+"px";
+}
+noBtn.onmouseenter=moveNo;
+
+yesBtn.onclick=()=>{
+  overlay.classList.add("show");
+};
+</script>
+</body>
+</html>
